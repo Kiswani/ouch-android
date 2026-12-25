@@ -1,0 +1,2 @@
+-keep class dev.ouch.** { *; }
+-dontwarn okhttp3.**

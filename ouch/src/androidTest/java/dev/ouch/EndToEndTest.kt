@@ -1,4 +1,4 @@
-package dev.astratest
+package dev.ouch
 
 import android.app.Activity
 import android.app.Application
@@ -34,10 +34,10 @@ class CheckoutTestActivity : Activity() {
 class EndToEndTest {
     @Test fun sendsARealReportWithAScreenshot() {
         val args = InstrumentationRegistry.getArguments()
-        val key = args.getString("astraKey") ?: return
+        val key = args.getString("ouchKey") ?: return
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
-        AstraTest.start(app, key, AstraTest.Options(appVersion = "9.9.0", build = "1"))
-        AstraTest.identify(email = "sdk-e2e@astratest.dev", name = "Android SDK e2e")
+        Ouch.start(app, key, Ouch.Options(appVersion = "9.9.0", build = "1"))
+        Ouch.identify(email = "sdk-e2e@ouch.dev", name = "Android SDK e2e")
         ActivityScenario.launch(CheckoutTestActivity::class.java).use {
             Thread.sleep(1500)
             android.util.Log.e("Checkout", "promo returned percent, treated as fils")
@@ -45,26 +45,26 @@ class EndToEndTest {
             var ref: String? = null
             var err: Throwable? = null
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                AstraTest.send("Android SDK end-to-end check: promo code shows applied but the total does not change.") { r ->
+                Ouch.send("Android SDK end-to-end check: promo code shows applied but the total does not change.") { r ->
                     r.onSuccess { ref = it.ref }.onFailure { err = it }
                     done.countDown()
                 }
             }
             assertTrue("timed out", done.await(90, TimeUnit.SECONDS))
             assertTrue("failed: ${err?.message}", ref != null)
-            android.util.Log.i("AstraE2E", "SENT $ref")
+            android.util.Log.i("OuchE2E", "SENT $ref")
             println("SENT $ref")
         }
     }
 
     @Test fun opensTheSheet() {
         val args = InstrumentationRegistry.getArguments()
-        val key = args.getString("astraKey") ?: return
+        val key = args.getString("ouchKey") ?: return
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application
-        AstraTest.start(app, key)
+        Ouch.start(app, key)
         ActivityScenario.launch(CheckoutTestActivity::class.java).use {
             Thread.sleep(1500)
-            AstraTest.showReport()
+            Ouch.showReport()
             Thread.sleep(if (args.getString("holdSheet") != null) 15000 else 2000)
         }
     }

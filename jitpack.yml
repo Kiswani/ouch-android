@@ -1,5 +1,5 @@
-# JitPack builds this when someone asks for com.github.Kiswani:astra-test-android:<tag>.
+# JitPack builds this when someone asks for com.github.Kiswani:ouch-android:<tag>.
 jdk:
   - openjdk17
 install:
-  - ./gradlew :astratest:publishToMavenLocal -PVERSION_NAME=$VERSION
+  - ./gradlew :ouch:publishToMavenLocal -PVERSION_NAME=$VERSION

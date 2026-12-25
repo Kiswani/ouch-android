@@ -1,4 +1,4 @@
-package dev.astratest
+package dev.ouch
 
 import android.app.Activity
 import android.app.Application
@@ -12,19 +12,19 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 /**
- * Astra Test for Android.
+ * Ouch for Android.
  *
  * ```kotlin
  * class App : Application() {
- *   override fun onCreate() { super.onCreate(); AstraTest.start(this, "pk_test_…") }
+ *   override fun onCreate() { super.onCreate(); Ouch.start(this, "pk_test_…") }
  * }
  * ```
  * Testers press the Report button or shake the phone, point at what's wrong and say it in their own words.
  * A screenshot, recent requests, the app's log and device details are attached.
  */
-object AstraTest {
+object Ouch {
     /** This SDK's version (set by sdks/publish.sh). */
-    const val VERSION = "0.1.1"
+    const val VERSION = "0.3.0"
 
     data class Options(
         /** Your app's version; defaults to versionName. */
@@ -38,7 +38,7 @@ object AstraTest {
         /** Attach this app's own logcat lines to reports. */
         val captureLogs: Boolean = true,
         /** Where reports are sent. */
-        val host: String = "https://astratest.dev",
+        val host: String = "https://ouch.dev",
     )
 
     data class SentReport(val ref: String, val url: String?, val title: String?)
@@ -54,12 +54,12 @@ object AstraTest {
     internal val main = Handler(Looper.getMainLooper())
     private var started = false
 
-    /** Starts Astra Test. Call once from Application.onCreate. */
+    /** Starts Ouch. Call once from Application.onCreate. */
     @JvmStatic @JvmOverloads
     fun start(application: Application, key: String, options: Options = Options()) {
         if (started) return
         if (!Regex("^pk_(test|live)_[0-9a-f]{24}$").matches(key)) {
-            Log.w("AstraTest", "That isn't a project key. Copy it from SDK setup in Astra Test (pk_test_… or pk_live_…).")
+            Log.w("Ouch", "That isn't a project key. Copy it from SDK setup in Ouch (pk_test_… or pk_live_…).")
             return
         }
         started = true
@@ -87,7 +87,7 @@ object AstraTest {
         reporter = buildMap { id?.let { put("id", it) }; email?.let { put("email", it) }; name?.let { put("name", it) } }
     }
 
-    /** The test case being run, such as "UAT-02". */
+    /** The test case being run, such as "UOU-02". */
     @JvmStatic fun setTestCase(ref: String?) { testCase = ref }
 
     /** The screen the user is on, such as "Checkout". Defaults to the activity's name. */
@@ -103,8 +103,8 @@ object AstraTest {
     /** Blacks this view out in report screenshots. Password fields are always hidden. */
     @JvmStatic fun markPrivate(view: View) { privateViews.add(view) }
 
-    /** Records OkHttp requests: add with `OkHttpClient.Builder().addInterceptor(AstraTest.okHttpInterceptor())`. */
-    @JvmStatic fun okHttpInterceptor(): okhttp3.Interceptor = AstraInterceptor()
+    /** Records OkHttp requests: add with `OkHttpClient.Builder().addInterceptor(Ouch.okHttpInterceptor())`. */
+    @JvmStatic fun okHttpInterceptor(): okhttp3.Interceptor = OuchInterceptor()
 
     /** Sends a report without the sheet, for example from your own feedback form. */
     @JvmStatic

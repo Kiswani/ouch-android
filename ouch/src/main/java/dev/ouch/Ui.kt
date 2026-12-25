@@ -1,4 +1,4 @@
-package dev.astratest
+package dev.ouch
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -35,7 +35,7 @@ private fun Context.dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UN
 private fun pill(color: Int, radius: Float) = GradientDrawable().apply { setColor(color); cornerRadius = radius }
 
 internal object Ui {
-    private const val BUTTON_TAG = "astra-test-button"
+    private const val BUTTON_TAG = "ouch-button"
     private var state: SheetState? = null
 
     private class SheetState(val screenshot: ByteArray?) { var text = ""; var picked: Picked? = null }
@@ -116,7 +116,7 @@ internal object Ui {
                         col.removeAllViews()
                         col.addView(TextView(a).apply { text = "✓  Sent as ${sent.ref}"; textSize = 17f; setTextColor(0xFF0E7C66.toInt()); typeface = android.graphics.Typeface.DEFAULT_BOLD })
                         col.addView(TextView(a).apply { text = "Thanks. We'll let you know when it's fixed."; textSize = 14f; setTextColor(0xFF5B6270.toInt()); setPadding(0, a.dp(8), 0, 0) })
-                        AstraTest.main.postDelayed({ runCatching { d.dismiss() } }, 1800)
+                        Ouch.main.postDelayed({ runCatching { d.dismiss() } }, 1800)
                     }.onFailure { e -> isEnabled = true; text = "Send report"; status.text = e.message; status.visibility = View.VISIBLE }
                 }
             }
@@ -170,7 +170,7 @@ internal object Ui {
                     layer.box.set((loc[0] - me[0]).toFloat(), (loc[1] - me[1]).toFloat(), (loc[0] - me[0] + hit.width).toFloat(), (loc[1] - me[1] + hit.height).toFloat())
                     layer.showBox = true; layer.invalidate()
                 }
-                AstraTest.main.postDelayed({ root.removeView(layer); openSheet(a) }, 450)
+                Ouch.main.postDelayed({ root.removeView(layer); openSheet(a) }, 450)
             }
             true
         }
@@ -180,7 +180,7 @@ internal object Ui {
 
 internal object Element {
     fun find(v: View, x: Int, y: Int, exclude: View): View? {
-        if (v === exclude || v.visibility != View.VISIBLE || v.tag == "astra-test-button") return null
+        if (v === exclude || v.visibility != View.VISIBLE || v.tag == "ouch-button") return null
         val r = Rect(); if (!v.getGlobalVisibleRect(r) || !r.contains(x, y)) return null
         if (v is ViewGroup) for (i in v.childCount - 1 downTo 0) find(v.getChildAt(i), x, y, exclude)?.let { return it }
         return v
@@ -213,7 +213,7 @@ internal object Shake : SensorEventListener {
         val (x, y, z) = Triple(e.values[0], e.values[1], e.values[2])
         val g = sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH
         val now = System.currentTimeMillis()
-        if (g > 2.7f && now - last > 2000) { last = now; AstraTest.showReport() }
+        if (g > 2.7f && now - last > 2000) { last = now; Ouch.showReport() }
     }
     override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 }

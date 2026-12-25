@@ -1,4 +1,4 @@
-package dev.astratest
+package dev.ouch
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

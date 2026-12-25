@@ -6,24 +6,24 @@ plugins {
     id("com.vanniktech.maven.publish")
 }
 
-// Published as dev.astratest:astratest. Version comes from -PVERSION_NAME (sdks/publish.sh sets it).
+// Published as dev.ouch:ouch. Version comes from -PVERSION_NAME (sdks/publish.sh sets it).
 mavenPublishing {
-    coordinates("dev.astratest", "astratest", (findProperty("VERSION_NAME") as String?) ?: "0.1.0")
+    coordinates("dev.ouch", "ouch", (findProperty("VERSION_NAME") as String?) ?: "0.3.0")
     publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
     // Signing is required by Maven Central, so only on when a key is configured (local publishes stay unsigned).
     if (findProperty("signingInMemoryKey") != null) signAllPublications()
     pom {
-        name.set("Astra Test for Android")
-        description.set("In-app bug reporting for Astra Test: testers report from inside your app with a screenshot, logs, requests and device details attached.")
-        url.set("https://astratest.dev")
+        name.set("Ouch for Android")
+        description.set("In-app bug reporting for Ouch: testers report from inside your app with a screenshot, logs, requests and device details attached.")
+        url.set("https://ouch.dev")
         licenses { license { name.set("MIT"); url.set("https://opensource.org/licenses/MIT") } }
-        developers { developer { id.set("kiswani"); name.set("Fahad Kiswani"); url.set("https://astratest.dev") } }
-        scm { url.set("https://github.com/Kiswani/astra-test-android"); connection.set("scm:git:https://github.com/Kiswani/astra-test-android.git") }
+        developers { developer { id.set("kiswani"); name.set("Fahad Kiswani"); url.set("https://ouch.dev") } }
+        scm { url.set("https://github.com/Kiswani/ouch-android"); connection.set("scm:git:https://github.com/Kiswani/ouch-android.git") }
     }
 }
 
 android {
-    namespace = "dev.astratest"
+    namespace = "dev.ouch"
     compileSdk = 35
     defaultConfig {
         minSdk = 23

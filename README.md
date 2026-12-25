@@ -1,14 +1,14 @@
-# AstraTest for Android
+# Ouch for Android
 
 ```kotlin
-implementation("dev.astratest:astratest:0.1.0")
+implementation("dev.ouch:ouch:0.3.0")
 
 class App : Application() {
-  override fun onCreate() { super.onCreate(); AstraTest.start(this, "pk_test_…") }
+  override fun onCreate() { super.onCreate(); Ouch.start(this, "pk_test_…") }
 }
-OkHttpClient.Builder().addInterceptor(AstraTest.okHttpInterceptor())
+OkHttpClient.Builder().addInterceptor(Ouch.okHttpInterceptor())
 ```
 
-- Report button on every screen; shake to report; or `AstraTest.showReport()`.
-- Screenshots use PixelCopy (maps and video show) and black out password fields and views passed to `AstraTest.markPrivate(view)`.
+- Report button on every screen; shake to report; or `Ouch.showReport()`.
+- Screenshots use PixelCopy (maps and video show) and black out password fields and views passed to `Ouch.markPrivate(view)`.
 - The app's own logcat lines are attached. No dependencies; OkHttp is optional.

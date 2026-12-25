@@ -1,4 +1,4 @@
-package dev.astratest
+package dev.ouch
 
 import android.os.Process
 import okhttp3.Interceptor
@@ -25,10 +25,10 @@ internal object Capture {
         network.push(NetCall(method, clean, status, durationMs, System.currentTimeMillis()))
     }
 
-    /** This app's own recent logcat lines (an app may always read its own), merged with AstraTest.log() lines. */
+    /** This app's own recent logcat lines (an app may always read its own), merged with Ouch.log() lines. */
     fun recentLogs(): List<LogLine> {
         val mine = logs.all()
-        if (!AstraTest.options.captureLogs) return mine
+        if (!Ouch.options.captureLogs) return mine
         val fromLogcat = runCatching {
             val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "150", "-v", "epoch", "--pid=${Process.myPid()}"))
             p.inputStream.bufferedReader().readLines().mapNotNull(::parseLogcat).also { p.destroy() }
@@ -40,17 +40,17 @@ internal object Capture {
     fun parseLogcat(line: String): LogLine? {
         val m = Regex("""^\s*(\d+)\.(\d{3})\s+\d+\s+\d+\s+([VDIWEF])\s+(.*)$""").find(line) ?: return null
         val (sec, ms, lv, rest) = m.destructured
-        if (rest.startsWith("AstraTest")) return null
+        if (rest.startsWith("Ouch")) return null
         val level = when (lv) { "E", "F" -> "error"; "W" -> "warn"; else -> "log" }
         return LogLine(level, rest.take(2000), sec.toLong() * 1000 + ms.toLong())
     }
 }
 
-internal class AstraInterceptor : Interceptor {
+internal class OuchInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val req = chain.request()
         val t0 = System.nanoTime()
-        val host = runCatching { java.net.URI(AstraTest.options.host).host }.getOrNull()
+        val host = runCatching { java.net.URI(Ouch.options.host).host }.getOrNull()
         return try {
             val res = chain.proceed(req)
             if (req.url.host != host) Capture.recordCall(req.method, req.url.toString(), res.code, (System.nanoTime() - t0) / 1_000_000)

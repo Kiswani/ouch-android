@@ -1,4 +1,4 @@
-package dev.astratest
+package dev.ouch
 
 import android.app.Activity
 import android.graphics.Bitmap
@@ -23,7 +23,7 @@ internal object Screenshot {
         val scale = (1080f / maxOf(root.width, root.height)).coerceAtMost(1f).let { if (root.width > root.height) it else (1600f / root.height).coerceAtMost(1f) }
         val full = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
         // Our own Report button stays out of the picture.
-        val button = root.findViewWithTag<View>("astra-test-button")
+        val button = root.findViewWithTag<View>("ouch-button")
         val wasVisible = button?.visibility == View.VISIBLE
         if (wasVisible) button?.visibility = View.INVISIBLE
         val finish = { ok: Boolean ->
@@ -49,7 +49,7 @@ internal object Screenshot {
         val origin = IntArray(2); root.getLocationOnScreen(origin)
         fun walk(v: View) {
             if (v.visibility != View.VISIBLE) return
-            val secret = v in AstraTest.privateViews || (v is EditText && isPassword(v.inputType))
+            val secret = v in Ouch.privateViews || (v is EditText && isPassword(v.inputType))
             if (secret) {
                 val l = IntArray(2); v.getLocationOnScreen(l)
                 c.drawRect((l[0] - origin[0]).toFloat(), (l[1] - origin[1]).toFloat(), (l[0] - origin[0] + v.width).toFloat(), (l[1] - origin[1] + v.height).toFloat(), p)
