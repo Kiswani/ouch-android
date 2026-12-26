@@ -1,7 +1,7 @@
 # Ouch for Android
 
 ```kotlin
-implementation("dev.ouch:ouch:0.3.0")
+implementation("dev.ouch:ouch:0.4.0")
 
 class App : Application() {
   override fun onCreate() { super.onCreate(); Ouch.start(this, "pk_test_…") }
