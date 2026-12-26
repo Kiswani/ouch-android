@@ -24,7 +24,7 @@ import java.util.WeakHashMap
  */
 object Ouch {
     /** This SDK's version (set by sdks/publish.sh). */
-    const val VERSION = "0.3.0"
+    const val VERSION = "0.4.0"
 
     data class Options(
         /** Your app's version; defaults to versionName. */
@@ -53,6 +53,10 @@ object Ouch {
     internal val privateViews: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
     internal val main = Handler(Looper.getMainLooper())
     private var started = false
+    /** False when the project's plan hides the Ouch name in the report window (Studio). Remembered, so it holds offline too. */
+    internal var branded: Boolean
+        get() = app?.getSharedPreferences("ouch", 0)?.getBoolean("branded", true) ?: true
+        set(v) { app?.getSharedPreferences("ouch", 0)?.edit()?.putBoolean("branded", v)?.apply() }
 
     /** Starts Ouch. Call once from Application.onCreate. */
     @JvmStatic @JvmOverloads
@@ -76,9 +80,10 @@ object Ouch {
             override fun onActivityStarted(a: Activity) {}
             override fun onActivityStopped(a: Activity) {}
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
-            override fun onActivityDestroyed(a: Activity) {}
+            override fun onActivityDestroyed(a: Activity) { Ui.forget(a) }
         })
         Sender.announceBuild(application)
+        Sender.readSettings()
     }
 
     /** Says who is testing, so reports show their name and they can be asked if a fix works. */
@@ -110,7 +115,7 @@ object Ouch {
     @JvmStatic
     fun send(description: String, callback: (Result<SentReport>) -> Unit) {
         val a = current?.get()
-        if (a == null) { Sender.send(description, null, null, callback); return }
-        Screenshot.capture(a) { shot -> Sender.send(description, null, shot, callback) }
+        if (a == null) { Sender.send(description, null, null, callback = callback); return }
+        Screenshot.capture(a) { shot -> Sender.send(description, null, shot, callback = callback) }
     }
 }

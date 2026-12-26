@@ -8,7 +8,7 @@ plugins {
 
 // Published as dev.ouch:ouch. Version comes from -PVERSION_NAME (sdks/publish.sh sets it).
 mavenPublishing {
-    coordinates("dev.ouch", "ouch", (findProperty("VERSION_NAME") as String?) ?: "0.3.0")
+    coordinates("dev.ouch", "ouch", (findProperty("VERSION_NAME") as String?) ?: "0.4.0")
     publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
     // Signing is required by Maven Central, so only on when a key is configured (local publishes stay unsigned).
     if (findProperty("signingInMemoryKey") != null) signAllPublications()
@@ -38,6 +38,8 @@ android {
 dependencies {
     // Only needed if the app uses OkHttp; the interceptor is skipped otherwise.
     compileOnly("com.squareup.okhttp3:okhttp:4.12.0")
+    // Only used in apps built with Jetpack Compose, to read what was tapped.
+    compileOnly("androidx.compose.ui:ui:1.7.6")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test:runner:1.6.2")

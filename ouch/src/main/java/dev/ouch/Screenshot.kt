@@ -55,6 +55,8 @@ internal object Screenshot {
                 c.drawRect((l[0] - origin[0]).toFloat(), (l[1] - origin[1]).toFloat(), (l[0] - origin[0] + v.width).toFloat(), (l[1] - origin[1] + v.height).toFloat(), p)
                 return
             }
+            // An app without Compose doesn't have these classes; nothing to hide there.
+            runCatching { ComposeText.secrets(v) }.getOrNull()?.forEach { c.drawRect(it, p) }
             if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
         walk(root)
